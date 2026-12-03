@@ -6,9 +6,11 @@ import {
   Precedence,
   existComment,
   getPrecedence,
+  isGlobalMethodCall,
   isWrappedInParenOrComma,
 } from "../utils/ast";
 import type { Rule } from "eslint";
+import { buildTypeTracer } from "eslint-type-tracer";
 import { getIdText } from "../utils/messages";
 
 export default createRule("prefer-exponentiation-operator", {
@@ -32,6 +34,7 @@ export default createRule("prefer-exponentiation-operator", {
   },
   create(context) {
     const sourceCode = context.sourceCode;
+    const typeTracer = buildTypeTracer(sourceCode);
 
     const reportedBinaryExpressions = new Set<TSESTree.BinaryExpression>();
 
@@ -44,6 +47,16 @@ export default createRule("prefer-exponentiation-operator", {
         sourceCode,
       );
       if (!transform) return;
+
+      if (
+        isBigInt(transform.left) ||
+        (transform.from === "pow" && isBigInt(transform.right))
+      ) {
+        // Do not report when an operand is known to be a BigInt. The fix is
+        // only safe for Number operands; for example, `3n * 3n` would be
+        // fixed to `3n ** 2`, which throws a TypeError.
+        return;
+      }
 
       if (transform.from === "*" || transform.from === "nesting**") {
         reportedBinaryExpressions.add(transform.node);
@@ -117,6 +130,19 @@ export default createRule("prefer-exponentiation-operator", {
         fix: !hasComment ? fix : null,
         suggest: hasComment ? [{ messageId: "replace", data, fix }] : null,
       });
+    }
+
+    /**
+     * Checks whether the given expression is known to be a BigInt.
+     */
+    function isBigInt(node: TSESTree.Expression): boolean {
+      if (node.type === "Literal" && typeof node.value === "bigint") {
+        return true;
+      }
+      if (isGlobalMethodCall(node, "BigInt", sourceCode)) {
+        return true;
+      }
+      return typeTracer(node).includes("BigInt");
     }
 
     /**
