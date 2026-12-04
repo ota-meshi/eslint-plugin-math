@@ -60,7 +60,7 @@ fourthPower = a * a * a * a;
 
 </eslint-code-block>
 
-Note: This rule does not report expressions whose operand is known to be a `BigInt`, because mixing the `BigInt` operand with the number exponent used by `**` throws a `TypeError` (e.g. `3n * 3n` must not be fixed to `3n ** 2`).
+Note: For an operand known to be a `BigInt`, the multiplication is fixed to a `BigInt` exponent (e.g. `big * big` to `big ** 2n`). This rule does not report an operand that may be either a Number or a `BigInt`, nor `Math.pow()` with a `BigInt` operand, because the fix could throw a `TypeError`.
 
 ## 🔧 Options
 

@@ -2,6 +2,46 @@
 
 
 Test: prefer-exponentiation-operator >> invalid
+Filename: prefer-exponentiation-operator/invalid/bigint-input.js
+
+Code:
+  1 | /*prefer-exponentiation-operator/invalid/bigint-input.js*/
+  2 |
+  3 | 3n * 3n;
+    | ^~~~~~~ [1]
+  4 |
+  5 | BigInt(x) * BigInt(x);
+    | ^~~~~~~~~~~~~~~~~~~~~ [2]
+  6 | const big = 3n;
+  7 | big * big;
+    | ^~~~~~~~~ [3]
+  8 |
+  9 | let y = BigInt(5);
+ 10 | y * y * y;
+    | ^~~~~~~~~ [4]
+ 11 |
+
+Output:
+  1 | /*prefer-exponentiation-operator/invalid/bigint-input.js*/
+  2 |
+  3 | 3n ** 2n;
+  4 |
+  5 | BigInt(x) ** 2n;
+  6 | const big = 3n;
+  7 | big ** 2n;
+  8 |
+  9 | let y = BigInt(5);
+ 10 | y ** 3n;
+ 11 |
+
+[1] Can use 'n ** 2n' instead of 'n * n'.
+[2] Can use 'n ** 2n' instead of 'n * n'.
+[3] Can use 'big ** 2n' instead of 'big * big'.
+[4] Can use 'y ** 3n' instead of 'y * y * y'.
+---
+
+
+Test: prefer-exponentiation-operator >> invalid
 Filename: prefer-exponentiation-operator/invalid/example-input.js
 
 Code:
